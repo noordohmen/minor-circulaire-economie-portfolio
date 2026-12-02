@@ -171,3 +171,11 @@ header{background:rgba(231,221,205,.94);border-bottom-color:#d4c7b2}
 
 /* Rounded, readable body type alongside the display headings. */
 body{font-family:"Quicksand",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400}
+
+/* Clearer reading weight and a framed long-running project. */
+body{font-weight:500}
+.semester{text-transform:none;letter-spacing:0}
+.talis-note{background:#eee6d9;border:1px solid #c5b394;border-radius:20px;padding:22px 26px;max-width:none;color:var(--navy);font-size:16px;line-height:1.6}
+.talis-note strong{font-weight:700}
+.difficulty-scale{justify-content:center;font-size:13px;font-weight:500}
+@media(max-width:600px){.talis-note{padding:18px 20px;font-size:15px}}
