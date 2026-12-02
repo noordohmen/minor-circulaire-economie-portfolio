@@ -130,3 +130,9 @@ footer{background:var(--paper);border-top-color:#dfe3da}
 }
 @media(max-width:900px){.showcase-stage{padding:45px 6%}.showcase-images{grid-template-columns:1fr;gap:22px;max-width:520px;margin:auto}.showcase-label{margin-bottom:30px}.showcase-card img{aspect-ratio:1.7}.showcase-card>span{padding:15px}.showcase-next{margin-top:28px}}
 @media(prefers-reduced-motion:reduce){.showcase-stage{height:auto!important}.showcase-sticky{position:static!important}.showcase-card,.showcase-label{transform:none!important}}
+
+/* A brighter off-white canvas, with green reserved for accents. */
+:root{--paper:#fdfdfb;--beige:#f2f2ed;--line:#e1e4df}
+header{background:rgba(253,253,251,.92);border-bottom-color:#e3e6e1}
+.showcase-stage{background:#f5f6f3}.showcase-card{background:#fff}
+.about-photos{background:#f5f6f3}.website-toolbar{background:#f2f3ef}

@@ -81,7 +81,21 @@ export function applyIpega(data){
  else{p.start='2026-11';p.end='2026-11';p.startDate='2026-11-23';p.endDate='2026-11-27';p.team='Luna, Tein en Jibbe';p.status='Bezig';p.published=true;}
  data.ipegaRevision=1;return data;
 }
-async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null)))),etag:obj?obj.etag:'initial'};}
+export function applyDecemberUpdates(data){
+ if(data.decemberUpdatesRevision)return data;
+ for(const p of data.projects)p.tags=p.tags.filter(t=>t.trim().toLowerCase()!=='educatie');
+ const p=data.projects.find(p=>p.id==='ipega-projectweek');
+ if(p){
+  p.title='IGEPA – projectweek';
+  p.subtitle='Van gebruikt bannermateriaal naar festivaltenten.';
+  p.summary='Samen met Luna, Tein en Jibbe onderzocht ik hoe bannermateriaal van IGEPA opnieuw gebruikt kan worden. Onze oplossing: het materiaal een tweede leven geven als tenten voor festivals.';
+  p.approach='Tijdens de projectweek verkenden we verschillende toepassingen voor gebruikt bannermateriaal. We brachten ideeën samen in een brainstorm en werkten het concept van festivaltenten uit in een maquette. Daarbij onderzochten we hoe het materiaal als tentdoek opnieuw gebruikt kan worden.';
+  p.result='Een concept voor festivaltenten van hergebruikt bannermateriaal, uitgewerkt in een maquette met kleine tenten en grotere overkappingen. De maquette maakt zichtbaar hoe het materiaal een nieuwe toepassing kan krijgen op een festivalterrein.';
+  p.tags=['Hergebruik','Circulariteit','Projectweek'];p.status='Afgerond';
+ }
+ data.decemberUpdatesRevision=1;return data;
+}
+async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null))))),etag:obj?obj.etag:'initial'};}
 
 const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','application/pdf','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
 export default {async fetch(req,env){try{
