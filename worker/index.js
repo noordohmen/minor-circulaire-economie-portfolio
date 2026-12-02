@@ -41,7 +41,7 @@ export function applyMedia(data){
 }
 const isAssetPath=x=>typeof x==='string'&&/^\/assets\/[a-z0-9-]+\.(jpg|pdf)$/.test(x)&&!!ASSETS[x.slice(8).replace(/\.(jpg|pdf)$/,'')];
 
-const headers={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'self' https://dg-poes-modern.noordohmen.chatgpt.site https://dgpoes.nl https://noordohmen.github.io https://lotsofluck.nl; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://chatgpt.com"};
+const headers={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; frame-src 'self' https://dg-poes-modern.noordohmen.chatgpt.site https://dgpoes.nl https://noordohmen.github.io https://lotsofluck.nl; base-uri 'none'; form-action 'self'; frame-ancestors 'self' https://chatgpt.com"};
 const json=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra}});
 const admin=(req,env)=>!!env.ADMIN_EMAIL && !!req.headers.get('oai-authenticated-user-id') && req.headers.get('oai-authenticated-user-email')?.toLowerCase()===env.ADMIN_EMAIL.toLowerCase();
 const safeURL=x=>typeof x==='string'&&(x===''||/^https:\/\/[^\s]+$/.test(x)||/^\/files\/[a-zA-Z0-9-]+$/.test(x)||isAssetPath(x));
@@ -101,7 +101,13 @@ export function applyDifficulty(data){
  for(const p of data.projects)if(levels[p.id])p.difficulty=String(levels[p.id]);
  data.difficultyRevision=1;return data;
 }
-async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyDifficulty(applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null)))))),etag:obj?obj.etag:'initial'};}
+export function applyProjectNames(data){
+ if(data.projectNamesRevision)return data;
+ const names={poes:'Website genootschap','lots-of-luck':'Webshop Lots of Luck'};
+ for(const p of data.projects)if(names[p.id])p.title=names[p.id];
+ data.projectNamesRevision=1;return data;
+}
+async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyProjectNames(applyDifficulty(applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null))))))),etag:obj?obj.etag:'initial'};}
 
 const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','application/pdf','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
 export default {async fetch(req,env){try{
