@@ -25,7 +25,7 @@ test('HEIC cover photos convert to JPEG using native decoding or the fallback de
  for(const native of [true,false]){
   let fallbackCalls=0;
   const jpeg=new Blob(['jpeg'],{type:'image/jpeg'});
-  const ctx=vm.createContext({Blob,File,toast(){},createImageBitmap:async()=>{if(!native)throw Error('unsupported');return{width:20,height:30,close(){}};},document:{createElement:()=>({getContext:()=>({drawImage(){}}),toBlob:callback=>callback(jpeg)})},window:{heic2any:async()=>{fallbackCalls++;return jpeg;}}});
+  const ctx=vm.createContext({Blob,File,setTimeout,clearTimeout,toast(){},createImageBitmap:async()=>{if(!native)throw Error('unsupported');return{width:20,height:30,close(){}};},document:{createElement:()=>({getContext:()=>({drawImage(){}}),toBlob:callback=>callback(jpeg)})},window:{heic2any:async()=>{fallbackCalls++;return jpeg;}}});
   vm.runInContext(helpers+';this.prepare=preparePhoto;',ctx);
   const result=await ctx.prepare(new File(['heic'],'IMG_1234.HEIC',{type:'image/heic'}));
   assert.equal(result.name,'IMG_1234.jpg');assert.equal(result.type,'image/jpeg');assert.equal(fallbackCalls,native?0:1);

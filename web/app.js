@@ -59,13 +59,14 @@ function isHeic(file){return /\.hei[cf]$/i.test(file.name||'')||/^image\/hei[cf]
 let heicDecoder;
 function loadHeicDecoder(){
  if(window.heic2any)return Promise.resolve(window.heic2any);
- if(!heicDecoder)heicDecoder=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/vendor/heic2any.min.js';script.onload=()=>window.heic2any?resolve(window.heic2any):reject(new Error('HEIC-omzetter kon niet starten.'));script.onerror=()=>{heicDecoder=null;script.remove();reject(new Error('HEIC-omzetter kon niet laden. Probeer het opnieuw.'));};document.head.appendChild(script);});
+ if(!heicDecoder)heicDecoder=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/vendor/heic2any.min.js?v=heic-to-1.6.7';script.onload=()=>window.heic2any?resolve(window.heic2any):reject(new Error('HEIC-omzetter kon niet starten.'));script.onerror=()=>{heicDecoder=null;script.remove();reject(new Error('HEIC-omzetter kon niet laden. Probeer het opnieuw.'));};document.head.appendChild(script);});
  return heicDecoder;
 }
+function photoTimeout(promise,ms){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Omzetten duurt te lang')),ms);})]).finally(()=>clearTimeout(timer));}
 async function preparePhoto(file){
  if(!isHeic(file))return file;
  toast('HEIC-foto wordt omgezet naar JPEG…');
- try{let nativeImage;try{nativeImage=await createImageBitmap(file);}catch{}if(nativeImage){const canvas=document.createElement('canvas');canvas.width=nativeImage.width;canvas.height=nativeImage.height;canvas.getContext('2d').drawImage(nativeImage,0,0);nativeImage.close();const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(jpeg)return new File([jpeg],file.name.replace(/\.hei[cf]$/i,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});}const convert=await loadHeicDecoder();const result=await convert({blob:file,toType:'image/jpeg',quality:.9});const blob=Array.isArray(result)?result[0]:result;if(!blob||blob.type!=='image/jpeg'||!blob.size)throw new Error('Geen JPEG ontvangen');return new File([blob],file.name.replace(/\.hei[cf]$/i,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});}
+ try{let nativeImage;try{nativeImage=await createImageBitmap(file);}catch{}if(nativeImage){const canvas=document.createElement('canvas');canvas.width=nativeImage.width;canvas.height=nativeImage.height;canvas.getContext('2d').drawImage(nativeImage,0,0);nativeImage.close();const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(jpeg)return new File([jpeg],file.name.replace(/\.hei[cf]$/i,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});}const convert=await loadHeicDecoder();const result=await photoTimeout(convert({blob:file,toType:'image/jpeg',quality:.9}),90000);const blob=Array.isArray(result)?result[0]:result;if(!blob||blob.type!=='image/jpeg'||!blob.size)throw new Error('Geen JPEG ontvangen');return new File([blob],file.name.replace(/\.hei[cf]$/i,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified});}
  catch(err){throw new Error('Deze HEIC-foto kon niet worden omgezet. Exporteer deze foto als JPEG en probeer opnieuw.');}
 }
 function acceptsUpload(file,accept){
