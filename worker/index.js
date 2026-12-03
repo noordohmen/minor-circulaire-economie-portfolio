@@ -113,7 +113,13 @@ export function applyLabelCleanup(data){
  for(const p of data.projects)p.tags=p.tags.filter(t=>!/^verandermanagement$/i.test(t.trim()));
  data.labelCleanupRevision=1;return data;
 }
-async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyLabelCleanup(applyProjectNames(applyDifficulty(applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null)))))))),etag:obj?obj.etag:'initial'};}
+export function applyProjectPresentation(data){
+ if(data.projectPresentationRevision)return data;
+ const ocean=data.projects.find(p=>p.id==='oceaanwebsite');if(ocean)ocean.team='Fien en Luna';
+ const roelofs=data.projects.find(p=>p.id==='roelofs');if(roelofs)roelofs.cover='/assets/roelofs-logo.jpg';
+ data.projectPresentationRevision=1;return data;
+}
+async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyProjectPresentation(applyLabelCleanup(applyProjectNames(applyDifficulty(applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null))))))))),etag:obj?obj.etag:'initial'};}
 
 const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','application/pdf','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
 export default {async fetch(req,env){try{

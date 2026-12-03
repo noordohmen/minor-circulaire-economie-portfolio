@@ -229,3 +229,5 @@ header:after{content:'';position:absolute;left:0;right:0;top:100%;height:34px;ba
 .photo-viewer{padding-left:56px;padding-right:56px}.photo-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:52px;border:1px solid #fff9;border-radius:999px;background:#223629;color:white;font:36px/1 sans-serif;cursor:pointer}.photo-nav[hidden]{display:none}.photo-previous{left:7px}.photo-next{right:7px}.photo-count{text-align:center;margin:12px 0 0;font-size:16px;color:white}.photo-viewer img{max-width:calc(94vw - 112px);max-height:74dvh}
 
 .hero h1 span,.about .page-title,.wordmark{font-family:"Lilita One",sans-serif;font-weight:400;letter-spacing:-.025em}.wordmark span{font-family:"Quicksand",sans-serif}
+
+.hero{--intro-gap:14px}.hero h1{margin-bottom:0}.hero h1 span{margin-top:var(--intro-gap)}.hero-bottom{margin-top:var(--intro-gap)}.hero-bottom p{margin-top:0;margin-bottom:0}.art-roelofs img{object-fit:contain!important;background:#fff;padding:36px}
