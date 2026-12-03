@@ -154,8 +154,16 @@ function bindPhotoViewer(){
  const open=photo=>{
   const dialog=document.createElement('dialog');dialog.className='photo-viewer';dialog.setAttribute('aria-label','Vergrote foto');
   const close=document.createElement('button');close.type='button';close.className='photo-close';close.textContent='Sluiten';
-  const image=document.createElement('img');image.src=photo.currentSrc||photo.src;image.alt=photo.alt;
-  dialog.append(close,image);document.body.append(dialog);const previousOverflow=document.body.style.overflow;
+  const sequence=photos.filter(p=>!p.closest('[hidden]')&&!(p.closest('a')?.href||'').includes('.pdf'));
+  let index=sequence.indexOf(photo);
+  const image=document.createElement('img');
+  const previous=document.createElement('button');previous.type='button';previous.className='photo-nav photo-previous';previous.textContent='‹';previous.setAttribute('aria-label','Vorige foto');
+  const next=document.createElement('button');next.type='button';next.className='photo-nav photo-next';next.textContent='›';next.setAttribute('aria-label','Volgende foto');
+  const count=document.createElement('p');count.className='photo-count';count.setAttribute('aria-live','polite');
+  const show=step=>{index=(index+step+sequence.length)%sequence.length;const current=sequence[index];image.src=current.currentSrc||current.src;image.alt=current.alt;count.textContent=(index+1)+' van '+sequence.length;};
+  previous.onclick=()=>show(-1);next.onclick=()=>show(1);previous.hidden=next.hidden=sequence.length<2;
+  dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(e.key==='ArrowLeft'?-1:1);}});show(0);
+  dialog.append(close,previous,image,next,count);document.body.append(dialog);const previousOverflow=document.body.style.overflow;
   dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;dialog.remove();photo.focus();},{once:true});
   close.onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
   document.body.style.overflow='hidden';dialog.showModal();close.focus();
