@@ -1,5 +1,6 @@
 import { HTML } from '../web/page.js';
 const ASSETS = /*ASSETS*/ {};
+const HEIC_VENDOR = /*HEIC_VENDOR*/ {};
 export const initialData = {
  about: {text:'Ik ben Noor Dohmen, vierdejaarsstudent Bedrijfskunde aan de HAN in Nijmegen. Tijdens de minor Circulaire Economie onderzoek ik hoe organisaties duurzamer en toekomstbestendiger kunnen werken.\n\nMijn interesses liggen bij procesverbetering, verandermanagement, kwaliteitsmanagement en innovatie. In dit portfolio laat ik zien aan welke projecten ik werk, hoe ik ze aanpak en wat ik daarvan leer.',photo:''},
  projects:[
@@ -117,6 +118,8 @@ async function readData(env){const obj=await env.BUCKET.get('portfolio/content.j
 const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','application/pdf','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
 export default {async fetch(req,env){try{
  const url=new URL(req.url);const path=url.pathname;const isAdmin=admin(req,env);
+ if(path.startsWith('/vendor/')&&['GET','HEAD'].includes(req.method)){const name=path.slice(8);if(!Object.hasOwn(HEIC_VENDOR,name))return new Response('Not found',{status:404});return new Response(req.method==='HEAD'?null:HEIC_VENDOR[name],{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=86400','Content-Security-Policy':name==='heic2any-worker.js'?"default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'":headers['Content-Security-Policy']}});}
+
  if(isAssetPath(path)&&['GET','HEAD'].includes(req.method)){const key=path.slice(8).replace(/\.(jpg|pdf)$/,'');const asset=ASSETS[key];return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0)),{headers:{...headers,'Content-Type':asset.type,'Cache-Control':'public, max-age=3600','Content-Disposition':(url.searchParams.has('download')?'attachment':'inline')+"; filename*=UTF-8''"+encodeURIComponent(asset.name||key+'.jpg')}});}
 
 
