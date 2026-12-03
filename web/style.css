@@ -199,3 +199,11 @@ header{box-shadow:0 7px 25px -19px #102f4555,inset 0 1px 0 #ffffffb3}
 @media(hover:hover) and (pointer:fine){.button:hover{translate:0 -2px;box-shadow:0 10px 20px -10px #102f4570}.project-art:hover{box-shadow:0 30px 60px -22px #102f4555}}
 @media(max-width:600px){.hero:after{width:120px;right:7%;top:8%;opacity:.28}.showcase-card>.project-art{border-radius:22px 22px 0 0}.status,.tag{font-size:13px;padding:6px 12px}.project-art{box-shadow:0 14px 28px -17px #102f4545}}
 @media(prefers-reduced-motion:reduce){.project-art,.portrait.has-photo{transform:none!important;transition:none!important}.button:hover{translate:none}}
+
+/* Individually outlined navigation links replace the beige header band. */
+header{background:rgba(253,253,251,.94);border-bottom:0;box-shadow:none}
+nav{gap:12px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 18px;border:1.5px solid var(--olive);border-radius:999px;color:var(--olive);background:transparent;line-height:1.35;transition:background .2s,color .2s}
+nav a.active{border:1.5px solid var(--olive);background:#e8efdf;color:#34592c}
+nav a:hover,nav a:focus-visible{background:#e8efdf}
+@media(max-width:600px){nav{gap:8px}nav a{padding:7px 13px;min-height:37px}}
