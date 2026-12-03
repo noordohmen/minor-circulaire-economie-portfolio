@@ -18,7 +18,7 @@ function difficulty(p){
  return `<div class="difficulty"><div class="difficulty-heading"><span>AI-ontwikkeling</span></div><div class="difficulty-track" role="meter" aria-label="AI-ontwikkeling ${esc(p.title)}" aria-valuemin="0" aria-valuemax="10" aria-valuenow="${n}" aria-valuetext="${n<=3?'Eerste stappen':n<=6?'In ontwikkeling':'Verder ontwikkeld'}" style="--difficulty:${n*10}%"><span></span></div></div>`;
 }
 function projectShowcase(){
- const previews=['talis','poes','roelofs'];
+ const previews=['talis','ipega-projectweek','roelofs'];
  const items=previews.map(id=>{const p=data.projects.find(p=>p.id===id&&p.published);return p?`<a class="showcase-card" href="${projectURL(p)}">${art(p.id==='talis'?{...p,cover:'/assets/noor-talis-5215.jpg'}:p)}<span>${esc(p.title)} <span aria-hidden="true">↗</span></span></a>`:'';}).join('');
  return items?`<section class="showcase-stage" aria-label="Een selectie van mijn projecten"><div class="showcase-sticky"><p class="showcase-label">Verschillende projecten</p><div class="showcase-images">${items}</div><a class="showcase-next" href="#projecten">Ontdek alle projecten <span aria-hidden="true">↓</span></a></div></section>`:'';
 }
