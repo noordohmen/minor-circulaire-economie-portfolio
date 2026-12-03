@@ -207,3 +207,17 @@ nav a{display:inline-flex;align-items:center;justify-content:center;min-height:4
 nav a.active{border:1.5px solid var(--olive);background:#e8efdf;color:#34592c}
 nav a:hover,nav a:focus-visible{background:#e8efdf}
 @media(max-width:600px){nav{gap:8px}nav a{padding:7px 13px;min-height:37px}}
+
+/* A soft white-to-sage transition below the outlined navigation. */
+header{background:linear-gradient(180deg,rgba(253,253,251,.98),rgba(243,246,238,.96));overflow:visible}
+header:after{content:'';position:absolute;left:0;right:0;top:100%;height:34px;background:linear-gradient(180deg,rgba(243,246,238,.96),rgba(243,246,238,0));pointer-events:none}
+.hero-stage{background:linear-gradient(180deg,#f3f6ee 0,transparent 150px),radial-gradient(ellipse at 86% 20%,#e8e9df 0,transparent 46%),var(--paper)}
+.upload-dropzone{display:block;padding:22px;border:2px dashed #9bad8c;border-radius:20px;background:#f4f7ef;transition:background .2s,border-color .2s,box-shadow .2s}
+.upload-drop-hint{display:block;font-size:14px;font-weight:500;color:var(--muted);margin:8px 0 16px}
+.upload-dropzone input[type=file]{background:#fff;max-width:100%;font-size:14px}
+.upload-dropzone.is-dragging,.upload-dropzone:focus-within{background:#e5efdb;border-color:var(--olive);box-shadow:0 0 0 4px #426b3518}
+@media(prefers-reduced-motion:reduce){.upload-dropzone{transition:none}}
+
+/* Use the requested Broadway face when it is available on the visitor's device. */
+@font-face{font-family:"Broadway Local";src:local("Broadway"),local("Broadway Regular"),local("Broadway BT");font-style:normal;font-weight:400;font-display:swap}
+.hero h1 span,.about .page-title{font-family:"Broadway Local","Broadway","Josefin Sans",sans-serif;font-weight:400}

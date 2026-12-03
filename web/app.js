@@ -54,7 +54,37 @@ function renderEditor(){const list=tabName==='projects'?data.projects:data.goals
  $('#before-upload').onchange=e=>uploadComparison(e,'before');if($('#first-images-upload'))$('#first-images-upload').onchange=e=>uploadComparison(e,'firstImages');if($('#first-upload'))$('#first-upload').onchange=e=>uploadComparison(e,'first');$('#cover-upload').onchange=e=>uploadFiles(e,true);$('#file-upload').onchange=e=>uploadFiles(e,false);if($('#remove-cover'))$('#remove-cover').onclick=()=>{capture();p.cover='';markDirty();renderEditor();};document.querySelectorAll('[data-remove-file]').forEach(b=>b.onclick=()=>{capture();const removed=p.files.splice(Number(b.dataset.removeFile),1)[0];p.beforeImages=(p.beforeImages||[]).filter(f=>f.url!==removed.url);p.firstVersionImages=(p.firstVersionImages||[]).filter(f=>f.url!==removed.url);if(p.firstVersionVideo?.url===removed.url)p.firstVersionVideo=null;if(p.originalVideo?.url===removed.url)p.originalVideo=null;markDirty();renderEditor();});document.querySelectorAll('[data-remove-update]').forEach(b=>b.onclick=()=>{capture();p.updates.splice(Number(b.dataset.removeUpdate),1);markDirty();renderEditor();});$('#add-update').onclick=()=>{capture();p.updates.push({date:new Date().toISOString().slice(0,10),title:'',text:''});markDirty();renderEditor();};$('#move-up').onclick=()=>move(-1);$('#move-down').onclick=()=>move(1);
  }else{$('#item-form').innerHTML='<div class="form-grid">'+field('Leerdoel','title',p.title,'text',true)+field('Wat wil ik leren?','description',p.description,'textarea',true)+field('Voorbeelden: zo werk ik eraan','evidence',p.evidence,'textarea',true)+field('Mijn reflectie','reflection',p.reflection,'textarea',true)+'</div><h3>Koppel aan projecten</h3>'+data.projects.map(x=>`<label><input type="checkbox" data-project-link="${esc(x.id)}" ${p.projects.includes(x.id)?'checked':''}>${esc(x.title)}</label>`).join('')+'<button class="danger" id="delete-item">Leerdoel verwijderen</button>';}
  $('#delete-item').onclick=()=>{if(!confirm('Dit onderdeel verwijderen? De wijziging wordt definitief wanneer je opslaat.'))return;const id=p.id;list.splice(selected,1);if(tabName==='projects')data.goals.forEach(g=>g.projects=g.projects.filter(x=>x!==id));markDirty();renderEditor();};bindDirty();}
-function bindDirty(){document.querySelectorAll('#editor input,#editor textarea,#editor select').forEach(x=>x.addEventListener('input',markDirty));}
+function bindDirty(){enableDropUploads();document.querySelectorAll('#editor input,#editor textarea,#editor select').forEach(x=>x.addEventListener('input',markDirty));}
+function acceptsUpload(file,accept){
+ const rules=(accept||'').split(',').map(r=>r.trim().toLowerCase()).filter(Boolean);
+ return !rules.length||rules.some(r=>r.startsWith('.')?file.name.toLowerCase().endsWith(r):r.endsWith('/*')?file.type.toLowerCase().startsWith(r.slice(0,-1)):file.type.toLowerCase()===r);
+}
+function enableDropUploads(){
+ document.querySelectorAll('#editor input[type=file]').forEach(input=>{
+  const zone=input.closest('label');if(!zone||zone.dataset.dropReady)return;
+  zone.dataset.dropReady='true';zone.classList.add('upload-dropzone');
+  const hint=document.createElement('span');hint.className='upload-drop-hint';hint.textContent=input.multiple?'Sleep je bestanden hierheen of kies bestanden':'Sleep één bestand hierheen of kies een bestand';zone.insertBefore(hint,input);
+  let depth=0;
+  zone.addEventListener('dragenter',e=>{e.preventDefault();depth++;zone.classList.add('is-dragging');});
+  zone.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect=uploading?'none':'copy';});
+  zone.addEventListener('dragleave',e=>{e.preventDefault();if(--depth<=0){depth=0;zone.classList.remove('is-dragging');}});
+  zone.addEventListener('drop',async e=>{
+   e.preventDefault();depth=0;zone.classList.remove('is-dragging');
+   if(uploading){toast('Wacht tot de huidige upload klaar is.');return;}
+   const files=Array.from(e.dataTransfer?.files||[]);if(!files.length)return;
+   if(!input.multiple&&files.length>1){toast('Sleep hier één bestand tegelijk.');return;}
+   if(files.some(f=>!acceptsUpload(f,input.accept))){toast('Dit bestandstype past niet bij dit uploadvak. Kies een toegestaan bestand.');return;}
+   if(files.some(f=>f.size>20*1024*1024)){toast('Maximaal 20 MB per bestand.');return;}
+   if(input.onchange)await input.onchange({target:{files}});
+  });
+ });
+}
+// Keep dragged files from opening in the browser outside an upload zone.
+for(const type of ['dragover','drop'])document.addEventListener(type,e=>{
+ if(location.pathname==='/beheer'&&Array.from(e.dataTransfer?.types||[]).includes('Files')){
+  e.preventDefault();if(type==='drop'&&!e.target.closest?.('.upload-dropzone'))toast('Sleep je bestanden in een uploadvak.');
+ }
+});
 function markDirty(){dirty=true;if($('#save-state'))$('#save-state').textContent='Niet-opgeslagen wijzigingen';}
 function capture(){if(!session.admin||!$('#editor'))return;const p=tabName==='projects'?data.projects[selected]:tabName==='goals'?data.goals[selected]:data.about;if(!p)return;document.querySelectorAll('[data-field]').forEach(x=>{const k=x.dataset.field;p[k]=k==='tags'?x.value.split(',').map(v=>v.trim()).filter(Boolean):x.type==='checkbox'?x.checked:x.value;});if(tabName==='about')document.querySelectorAll('[data-gallery-caption]').forEach(x=>data.about.gallery[Number(x.dataset.galleryCaption)].caption=x.value);if(tabName==='projects')document.querySelectorAll('[data-update]').forEach(x=>p.updates[Number(x.dataset.update)][x.dataset.key]=x.value);if(tabName==='goals')p.projects=Array.from(document.querySelectorAll('[data-project-link]:checked')).map(x=>x.dataset.projectLink);}
 function addItem(){capture();if(tabName==='projects'){data.projects.push({id:'project-'+crypto.randomUUID(),title:'Nieuw project',subtitle:'',start:'2026-12',end:'2026-12',tags:[],status:'Nog te starten',art:'green',summary:'',approach:'',result:'',reflection:'',team:'',duration:'',link:'',cover:'',files:[],updates:[],published:false});selected=data.projects.length-1;}else{data.goals.push({id:'doel-'+crypto.randomUUID(),title:'Nieuw leerdoel',description:'',evidence:'',reflection:'',projects:[]});selected=data.goals.length-1;}markDirty();renderEditor();}

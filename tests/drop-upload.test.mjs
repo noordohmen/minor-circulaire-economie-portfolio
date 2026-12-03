@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../web/app.js',import.meta.url),'utf8');
+const helpers=source.slice(source.indexOf('function acceptsUpload('),source.indexOf('// Keep dragged files'));
+function setup({multiple=true,accept='image/jpeg,image/png',busy=0}={}){
+ const events={},messages=[],calls=[];
+ const zone={dataset:{},classList:{add(){},remove(){}},insertBefore(){},addEventListener(k,f){events[k]=f;}};
+ const input={multiple,accept,closest:()=>zone,onchange:async e=>calls.push(e.target.files)};
+ const ctx=vm.createContext({document:{querySelectorAll:()=>[input],createElement:()=>({})},uploading:busy,toast:m=>messages.push(m)});
+ vm.runInContext(helpers+';enableDropUploads();enableDropUploads();',ctx);
+ const drop=files=>events.drop({preventDefault(){},dataTransfer:{files}});
+ return{drop,messages,calls,zone};
+}
+const jpg={name:'foto.jpg',type:'image/jpeg',size:1024};
+test('dropped files use the existing upload handler and support multiple photos',async()=>{const s=setup();await s.drop([jpg,{...jpg,name:'tweede.jpg'}]);assert.equal(s.calls.length,1);assert.equal(s.calls[0].length,2);assert.equal(s.zone.dataset.dropReady,'true');});
+test('single-image fields reject multiple files without uploading',async()=>{const s=setup({multiple:false});await s.drop([jpg,jpg]);assert.equal(s.calls.length,0);assert.match(s.messages[0],/één bestand/);});
+test('drop validation rejects wrong file types and files over 20 MB',async()=>{for(const file of [{name:'script.html',type:'text/html',size:100},{...jpg,size:21*1024*1024}]){const s=setup();await s.drop([file]);assert.equal(s.calls.length,0);assert.equal(s.messages.length,1);}});
+test('busy uploads and empty drops do not start another upload',async()=>{const s=setup({busy:1});await s.drop([jpg]);assert.equal(s.calls.length,0);const empty=setup();await empty.drop([]);assert.equal(empty.calls.length,0);});
