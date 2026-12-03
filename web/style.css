@@ -221,3 +221,7 @@ header:after{content:'';position:absolute;left:0;right:0;top:100%;height:34px;ba
 /* Use the requested Broadway face when it is available on the visitor's device. */
 @font-face{font-family:"Broadway Local";src:local("Broadway"),local("Broadway Regular"),local("Broadway BT");font-style:normal;font-weight:400;font-display:swap}
 .hero h1 span,.about .page-title{font-family:"Broadway Local","Broadway","Josefin Sans",sans-serif;font-weight:400}
+
+.wordmark{font-family:"Broadway Local","Broadway","Josefin Sans",sans-serif;font-weight:400}.wordmark span{font-family:"Quicksand",sans-serif}
+.project-art img[role=button],.comparison img[role=button],.gallery img{cursor:zoom-in}
+.photo-viewer{padding:60px 20px 20px;border:0;border-radius:20px;background:#111713;color:white;max-width:96vw;max-height:96dvh;overflow:auto;box-shadow:0 24px 100px #0008}.photo-viewer::backdrop{background:#07120de6;backdrop-filter:blur(8px)}.photo-viewer img{display:block;width:auto;height:auto;max-width:88vw;max-height:80dvh;object-fit:contain;margin:auto;border-radius:8px}.photo-close{position:absolute;right:16px;top:12px;padding:8px 18px;border:1px solid #fff9;border-radius:999px;background:#223629;color:white;font:600 16px Quicksand,sans-serif;cursor:pointer}
