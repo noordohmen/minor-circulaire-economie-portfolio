@@ -125,7 +125,13 @@ export function applyHomeGallery(data){
  if(!data.homePresentationRevision){for(const p of data.projects)p.tags=p.tags.filter(t=>!['circulariteit','innovatie','website'].includes(t.trim().toLowerCase()));const talis=data.projects.find(p=>p.id==='talis');if(talis)talis.cover='/assets/noor-talis-5215.jpg';data.homePresentationRevision=1;}
  return data;
 }
-async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyHomeGallery(applyProjectPresentation(applyLabelCleanup(applyProjectNames(applyDifficulty(applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null)))))))))),etag:obj?obj.etag:'initial'};}
+export function applyLessonAssignments(data){
+ if(data.lessonAssignmentsRevision)return data;
+ const ocean=data.projects.find(p=>p.id==='oceaanwebsite');if(ocean&&!ocean.tags.includes('Website'))ocean.tags.push('Website');
+ for(const [id,title] of [['warroom','Warroom'],['escaperoom','Escaperoom']])if(!data.projects.some(p=>p.id===id))data.projects.push({id,title,subtitle:'Opdracht in de les',start:'',end:'',tags:['Opdrachten in de les'],status:'Bezig',art:'green',summary:'',approach:'',result:'',reflection:'',team:'',duration:'',link:'',cover:'',files:[],updates:[],published:true});
+ data.lessonAssignmentsRevision=1;return data;
+}
+async function readData(env){const obj=await env.BUCKET.get('portfolio/content.json');const imported=await env.BUCKET.get('portfolio/import.json');return {data:applyLessonAssignments(applyHomeGallery(applyProjectPresentation(applyLabelCleanup(applyProjectNames(applyDifficulty(applyDecemberUpdates(applyIpega(applyAboutPhotos(applyNovemberUpdates(applyImported(applyMedia(applyFeedback(obj?await obj.json():structuredClone(initialData))),imported?await imported.json():null))))))))))),etag:obj?obj.etag:'initial'};}
 
 const allowedTypes=new Set(['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime','application/pdf','text/plain','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
 export default {async fetch(req,env){try{
