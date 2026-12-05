@@ -154,7 +154,7 @@ function bindPhotoViewer(){
  const root=document.querySelector('#main');
  const photos=[...root.querySelectorAll('.detail-hero .project-art img,.gallery img,.comparison img')];
  const open=photo=>{
-  const dialog=document.createElement('dialog');dialog.className='photo-viewer'+(photo.closest('.home-photos')?' home-photo-viewer':'');dialog.setAttribute('aria-label','Vergrote foto');
+  const dialog=document.createElement('dialog');dialog.className='photo-viewer home-photo-viewer';dialog.setAttribute('aria-label','Vergrote foto');
   const close=document.createElement('button');close.type='button';close.className='photo-close';close.textContent='Sluiten';
   const sequence=photos.filter(p=>!p.closest('[hidden]')&&!(p.closest('a')?.href||'').includes('.pdf'));
   let index=sequence.indexOf(photo);
