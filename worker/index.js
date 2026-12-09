@@ -170,10 +170,10 @@ export default {async fetch(req,env){try{
   return json({ok:true},200,{ETag:'"'+saved.etag+'"','X-Portfolio-Revision':saved.etag});
  }
  if(path==='/api/upload'&&req.method==='POST'){
-  const size=Number(req.headers.get('content-length')||0);if(size>21*1024*1024)return json({error:'Maximaal 20 MB per bestand.'},413);
+  const size=Number(req.headers.get('content-length')||0);if(size>61*1024*1024)return json({error:'Maximaal 60 MB per video.'},413);
   const form=await req.formData();const file=form.get('file');if(!file||typeof file==='string')return json({error:'Kies een bestand.'},400);
-  if(file.size>20*1024*1024)return json({error:'Maximaal 20 MB per bestand.'},413);
   const videoType=/\.(mov|qt)$/i.test(file.name)?'video/quicktime':/\.(mp4|m4v)$/i.test(file.name)?'video/mp4':/\.webm$/i.test(file.name)?'video/webm':'';const uploadType=videoType&&(!file.type||file.type==='application/octet-stream'||file.type.startsWith('video/'))?videoType:file.type;
+  const maxMB=uploadType.startsWith('video/')?60:20;if(file.size>maxMB*1024*1024)return json({error:'Maximaal '+maxMB+' MB per bestand.'},413);
   if(!allowedTypes.has(uploadType))return json({error:'Kies een foto, video (MP4, WebM, MOV), pdf, tekstbestand of Office-document.'},400);
   const id=crypto.randomUUID();const name=file.name.replace(/[\r\n"\\/]/g,'_').slice(0,200);
   await env.BUCKET.put('files/'+id,await file.arrayBuffer(),{httpMetadata:{contentType:uploadType},customMetadata:{name}});
