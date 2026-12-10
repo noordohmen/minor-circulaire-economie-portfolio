@@ -256,3 +256,7 @@ header:after{content:'';position:absolute;left:0;right:0;top:100%;height:34px;ba
 section[hidden]{display:none!important}
 
 .project-art:has(>img){background:transparent}.project-art>img{display:block;width:100%;height:100%;object-fit:cover}.gallery a>img,.portrait>img,.about-gallery-editor>img{display:block}.lesson-card .project-art>img{border-radius:0}
+
+.crop-editor{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:16px;background:#f4f7ef}.crop-preview{aspect-ratio:4/3;width:min(100%,360px);overflow:hidden;border-radius:14px;background:white;margin-bottom:16px}.crop-preview img{display:block;width:100%;height:100%;object-fit:cover}.crop-editor label{display:block;margin:12px 0;font-size:16px}.crop-editor input[type=range]{display:block;width:100%;padding:0;accent-color:#426238}.gallery a,.about-photo-grid a,.portrait{overflow:hidden}.admin-file:has(.crop-editor){display:block}.crop-actions{display:flex;gap:12px;flex-wrap:wrap}
+
+.crop-preview img{max-width:none;max-height:none}.project-art img[style*="object-position"]{object-fit:cover!important;padding:0}
